@@ -56,16 +56,6 @@ export async function generateMetadata({ params }: FormatPageProps): Promise<Met
     keywords: formatPair.keywords,
     alternates: {
       canonical: `https://videoreduce.com/convert/${formatPair.slug}`,
-      languages: {
-        en: `https://videoreduce.com/convert/${formatPair.slug}`,
-        es: `https://videoreduce.com/es/convert/${formatPair.slug}`,
-        pt: `https://videoreduce.com/pt/convert/${formatPair.slug}`,
-        fr: `https://videoreduce.com/fr/convert/${formatPair.slug}`,
-        de: `https://videoreduce.com/de/convert/${formatPair.slug}`,
-        it: `https://videoreduce.com/it/convert/${formatPair.slug}`,
-        hi: `https://videoreduce.com/hi/convert/${formatPair.slug}`,
-        "x-default": `https://videoreduce.com/convert/${formatPair.slug}`,
-      },
     },
     robots: {
       index: true,

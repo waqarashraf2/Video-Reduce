@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ARTICLES } from "@/config/articles";
+import { TOOLS } from "@/config/tools";
 import { USE_CASES } from "@/config/use-cases";
 import { FORMAT_PAIRS } from "@/config/formats";
 import { SUPPORTED_LOCALES, SupportedLocale } from "@/config/i18n/locales";
@@ -171,6 +172,24 @@ export const Footer: React.FC = () => {
                 </div>
               </li>
             </ul>
+          </div>
+        </div>
+
+        {/* Site-Wide Crawl Directory: All 30 Free Video & AI Tools */}
+        <div className="border-t border-slate-200 pt-8 space-y-3">
+          <p className="text-xs font-black uppercase tracking-wider text-[#0B192C]">
+            All {TOOLS.length} Free In-Browser Video &amp; AI Tools
+          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+            {TOOLS.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={`/tools/${tool.slug}`}
+                className="text-slate-600 hover:text-red-600 transition-colors"
+              >
+                {tool.name}
+              </Link>
+            ))}
           </div>
         </div>
 

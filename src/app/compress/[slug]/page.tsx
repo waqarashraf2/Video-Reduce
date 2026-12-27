@@ -54,16 +54,6 @@ export async function generateMetadata({ params }: UseCasePageProps): Promise<Me
     keywords: useCase.keywords,
     alternates: {
       canonical: `https://videoreduce.com/compress/${useCase.slug}`,
-      languages: {
-        en: `https://videoreduce.com/compress/${useCase.slug}`,
-        es: `https://videoreduce.com/es/compress/${useCase.slug}`,
-        pt: `https://videoreduce.com/pt/compress/${useCase.slug}`,
-        fr: `https://videoreduce.com/fr/compress/${useCase.slug}`,
-        de: `https://videoreduce.com/de/compress/${useCase.slug}`,
-        it: `https://videoreduce.com/it/compress/${useCase.slug}`,
-        hi: `https://videoreduce.com/hi/compress/${useCase.slug}`,
-        "x-default": `https://videoreduce.com/compress/${useCase.slug}`,
-      },
     },
     robots: {
       index: true,

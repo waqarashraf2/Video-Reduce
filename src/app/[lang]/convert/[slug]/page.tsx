@@ -82,24 +82,11 @@ export async function generateMetadata({
     description: format.localeSeoDescription,
     keywords: format.localeKeywords,
     alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        en: `https://videoreduce.com/convert/${format.slug}`,
-        es: `https://videoreduce.com/es/convert/${format.slug}`,
-        pt: `https://videoreduce.com/pt/convert/${format.slug}`,
-        fr: `https://videoreduce.com/fr/convert/${format.slug}`,
-        de: `https://videoreduce.com/de/convert/${format.slug}`,
-        it: `https://videoreduce.com/it/convert/${format.slug}`,
-        hi: `https://videoreduce.com/hi/convert/${format.slug}`,
-        "x-default": `https://videoreduce.com/convert/${format.slug}`,
-      },
+      canonical: `https://videoreduce.com/convert/${format.slug}`,
     },
     robots: {
-      index: true,
+      index: false,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
     },
     openGraph: {
       title: format.localeSeoTitle,
@@ -178,7 +165,7 @@ export default function LocalizedFormatConverterPage({
             "@type": "ListItem",
             position: 1,
             name: t.home,
-            item: `https://videoreduce.com/${params.lang}`,
+            item: "https://videoreduce.com",
           },
           {
             "@type": "ListItem",
@@ -236,7 +223,7 @@ export default function LocalizedFormatConverterPage({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-600">
             <Link
-              href={`/${params.lang}`}
+              href="/"
               className="hover:text-red-600 transition-colors"
             >
               {t.home}

@@ -78,24 +78,11 @@ export async function generateMetadata({
     description: useCase.localeSeoDescription,
     keywords: useCase.localeKeywords,
     alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        en: `https://videoreduce.com/compress/${useCase.slug}`,
-        es: `https://videoreduce.com/es/compress/${useCase.slug}`,
-        pt: `https://videoreduce.com/pt/compress/${useCase.slug}`,
-        fr: `https://videoreduce.com/fr/compress/${useCase.slug}`,
-        de: `https://videoreduce.com/de/compress/${useCase.slug}`,
-        it: `https://videoreduce.com/it/compress/${useCase.slug}`,
-        hi: `https://videoreduce.com/hi/compress/${useCase.slug}`,
-        "x-default": `https://videoreduce.com/compress/${useCase.slug}`,
-      },
+      canonical: `https://videoreduce.com/compress/${useCase.slug}`,
     },
     robots: {
-      index: true,
+      index: false,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
     },
     openGraph: {
       title: useCase.localeSeoTitle,
@@ -172,7 +159,7 @@ export default function LocalizedUseCasePage({
             "@type": "ListItem",
             position: 1,
             name: t.home,
-            item: `https://videoreduce.com/${params.lang}`,
+            item: "https://videoreduce.com",
           },
           {
             "@type": "ListItem",
@@ -233,7 +220,7 @@ export default function LocalizedUseCasePage({
             className="flex items-center gap-2 text-xs font-medium text-slate-600"
           >
             <Link
-              href={`/${params.lang}`}
+              href="/"
               className="hover:text-red-600 transition-colors"
             >
               {t.home}
