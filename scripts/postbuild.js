@@ -78,6 +78,22 @@ if (fs.existsSync(downloadsSrc)) {
   console.log('✅ Synchronized downloads folder to out/downloads');
 }
 
+// 4b. Copy @ffmpeg/core UMD assets from node_modules to out/ffmpeg for fast self-hosted WASM loading
+const ffmpegSrc = path.join(__dirname, '..', 'node_modules', '@ffmpeg', 'core', 'dist', 'umd');
+const ffmpegDest = path.join(outDir, 'ffmpeg');
+if (fs.existsSync(ffmpegSrc)) {
+  if (!fs.existsSync(ffmpegDest)) {
+    fs.mkdirSync(ffmpegDest, { recursive: true });
+  }
+  for (const file of ['ffmpeg-core.js', 'ffmpeg-core.wasm']) {
+    const srcFile = path.join(ffmpegSrc, file);
+    if (fs.existsSync(srcFile)) {
+      fs.copyFileSync(srcFile, path.join(ffmpegDest, file));
+    }
+  }
+  console.log('✅ Synchronized @ffmpeg/core WASM assets to out/ffmpeg');
+}
+
 // 5. Ensure ads, monetization & AI catalog files are synchronized in out/
 const staticRootFiles = ['ads-config.json', 'desktop-ads.html', 'ads.txt', 'ai-catalog.json'];
 for (const file of staticRootFiles) {

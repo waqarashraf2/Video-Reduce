@@ -174,6 +174,7 @@ export async function compressVideoWebCodecs(
     let audioChunkCount = 0;
 
     let isReady = false;
+    let readyInitPromise: Promise<void> | null = null;
     let lastReadProgressTime = 0;
 
     let totalSamples = 0;
@@ -204,9 +205,10 @@ export async function compressVideoWebCodecs(
       reject(new Error(`MP4Box error: ${e?.message || e}`));
     };
 
-    mp4boxfile.onReady = async (info: any) => {
-      try {
-        isReady = true;
+    mp4boxfile.onReady = (info: any) => {
+      readyInitPromise = (async () => {
+        try {
+          isReady = true;
         console.log("📦 [WebCodecs] MP4Box onReady triggered. Tracks:", info.tracks?.length);
         videoTrack = info.videoTracks?.[0];
         if (!videoTrack) {
@@ -627,13 +629,35 @@ export async function compressVideoWebCodecs(
           decoderCodec = "avc1.640034";
         }
 
-        videoDecoder.configure({
+        const baseDecoderConfig: any = {
           codec: decoderCodec,
           codedWidth: originalWidth,
           codedHeight: originalHeight,
           description: trackDescription || undefined,
           hardwareAcceleration: "prefer-hardware",
-        });
+        };
+
+        if (typeof VideoDecoder !== "undefined" && "isConfigSupported" in VideoDecoder) {
+          let decSupported = false;
+          for (const accel of ["prefer-hardware", "no-preference"] as const) {
+            try {
+              const check = await (VideoDecoder as any).isConfigSupported({
+                ...baseDecoderConfig,
+                hardwareAcceleration: accel,
+              });
+              if (check && check.supported) {
+                baseDecoderConfig.hardwareAcceleration = accel;
+                decSupported = true;
+                break;
+              }
+            } catch (_) {}
+          }
+          if (!decSupported) {
+            throw new Error(`WebCodecs decoder does not support codec: ${decoderCodec}`);
+          }
+        }
+
+        videoDecoder.configure(baseDecoderConfig);
 
         // Use larger extraction batch size to keep hardware pipeline saturated at high FPS
         const sampleBatchSize = isMobile ? 16 : 64;
@@ -642,11 +666,12 @@ export async function compressVideoWebCodecs(
           mp4boxfile.setExtractionOptions(audioTrack.id, null, { nbSamples: sampleBatchSize });
         }
         mp4boxfile.start();
-      } catch (initErr) {
-        console.error("❌ [WebCodecs] Init Error:", initErr);
-        cleanup();
-        reject(initErr);
-      }
+        } catch (initErr) {
+          console.error("❌ [WebCodecs] Init Error:", initErr);
+          cleanup();
+          reject(initErr);
+        }
+      })();
     };
 
     const pendingSamples: any[] = [];
@@ -806,14 +831,27 @@ export async function compressVideoWebCodecs(
 
         const { done, value } = await reader.read();
         if (done) {
+          // Wait for async onReady configuration BEFORE flushing so moov-at-end files never lose frames
+          if (readyInitPromise) {
+            await readyInitPromise;
+          }
           mp4boxfile.flush();
           break;
         }
 
-        const buf: any = value.buffer;
+        // Safely slice ArrayBuffer when Uint8Array view has a sub-range offset/length
+        const buf: any =
+          value.byteOffset === 0 && value.byteLength === value.buffer.byteLength
+            ? value.buffer
+            : value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength);
         buf.fileStart = offset;
         offset += buf.byteLength;
         mp4boxfile.appendBuffer(buf);
+
+        // If onReady just started asynchronously, wait for it to configure decoder/encoder before feeding more
+        if (readyInitPromise) {
+          await readyInitPromise;
+        }
 
         // Immediate buffer cleanup
         if (mp4boxfile.stream && typeof mp4boxfile.stream.cleanBuffers === "function") {
@@ -839,6 +877,14 @@ export async function compressVideoWebCodecs(
         }
       }
 
+      // Wait for async onReady initialization if triggered during flush()
+      if (readyInitPromise) {
+        await readyInitPromise;
+      }
+      if (!isReady || !videoTrack) {
+        throw new Error("MP4 metadata could not be parsed by WebCodecs demuxer.");
+      }
+
       console.log("⏳ [WebCodecs] File streaming finished, pumping remaining frames...");
       isStreamingComplete = true;
       pumpSamples();
@@ -853,13 +899,19 @@ export async function compressVideoWebCodecs(
 
       console.log("⏳ [WebCodecs] All samples dispatched to decoder, flushing decoders...");
 
-      // Encoding mukammal hone ka intezar
-      if (videoDecoder && videoDecoder.state !== "closed") {
-        await videoDecoder.flush();
-      }
-      if (videoEncoder && videoEncoder.state !== "closed") {
-        await videoEncoder.flush();
-      }
+      // Encoding mukammal hone ka intezar (with 20s safety timeout to prevent infinite hang)
+      const flushWithTimeout = async (codec: any, label: string) => {
+        if (!codec || codec.state === "closed") return;
+        await Promise.race([
+          codec.flush(),
+          new Promise((_, rej) =>
+            setTimeout(() => rej(new Error(`WebCodecs ${label} flush timed out`)), 20000)
+          ),
+        ]);
+      };
+
+      await flushWithTimeout(videoDecoder, "decoder");
+      await flushWithTimeout(videoEncoder, "encoder");
 
       console.log("🏁 [WebCodecs] Flushed! Total encoded chunks:", encodedCount, "Audio chunks:", audioChunkCount);
 

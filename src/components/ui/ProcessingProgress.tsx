@@ -89,6 +89,15 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
               {progress.percent}%
             </span>
           </div>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors"
+            >
+              Cancel
+            </button>
+          )}
         </div>
       </div>
 

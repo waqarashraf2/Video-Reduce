@@ -96,7 +96,7 @@ function getDefaultOptions(toolId: ToolId): AnyToolOptions {
 }
 
 export const ToolRunner: React.FC<ToolRunnerProps> = ({ tool, initialOptions }) => {
-  const { runFFmpeg, isLoaded, isLoading, loadProgress, loadFFmpeg, logs } = useFFmpeg();
+  const { runFFmpeg, isLoaded, isLoading, loadProgress, loadFFmpeg, cancelFFmpeg, logs } = useFFmpeg();
   const { isEligible: isWebCodecsEligible, compress: compressWebCodecs } = useWebCodecsCompressor();
   const [engineMode, setEngineMode] = useState<"webcodecs" | "ffmpeg">("webcodecs");
 
@@ -250,7 +250,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({ tool, initialOptions }) 
           targetSizeMB: initialTargetMB,
           durationSecs: meta.durationSecs,
           fileSizeBytes: meta.size,
-          preset: "veryfast",
+          preset: "ultrafast",
           resolution: comp.resolution || "original",
         };
       });
@@ -436,6 +436,12 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({ tool, initialOptions }) 
         return;
       } catch (gpuErr) {
         console.error("❌ [WebCodecs GPU] Error encountered, falling back to FFmpeg Wasm:", gpuErr);
+        setProgress({
+          ratio: 0.02,
+          percent: 2,
+          time: 0,
+          speed: "Switching to WebAssembly engine...",
+        });
         // Gracefully continue to standard FFmpeg Wasm pipeline below
       }
     }
@@ -621,7 +627,10 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({ tool, initialOptions }) 
           toolName={tool.shortName}
           logs={logs}
           engineMode={engineMode}
-          onCancel={() => setStatus("ready")}
+          onCancel={() => {
+            cancelFFmpeg();
+            setStatus("ready");
+          }}
         />
       )}
 

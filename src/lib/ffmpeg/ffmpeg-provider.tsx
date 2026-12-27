@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { toBlobURL } from "@ffmpeg/util";
 import { ProcessProgress } from "./types";
 import { FFmpegCommandStep } from "./commands";
 
@@ -13,6 +12,7 @@ interface FFmpegContextType {
   loadProgress: number;
   loadError: string | null;
   loadFFmpeg: () => Promise<boolean>;
+  cancelFFmpeg: () => void;
   getFFmpeg: () => Promise<FFmpeg>;
   runFFmpeg: (
     inputData: { name: string; buffer: Uint8Array },
@@ -32,6 +32,7 @@ const FFmpegContext = createContext<FFmpegContextType>({
   loadProgress: 0,
   loadError: null,
   loadFFmpeg: async () => false,
+  cancelFFmpeg: () => {},
   getFFmpeg: async () => {
     throw new Error("FFmpeg engine not initialized");
   },
@@ -41,8 +42,25 @@ const FFmpegContext = createContext<FFmpegContextType>({
 });
 
 const FFMPEG_CORE_VERSION = "0.12.6";
-const BASE_URL_UNPKG = `https://unpkg.com/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/umd`;
+const BASE_URL_LOCAL = "/ffmpeg";
 const BASE_URL_JSDELIVR = `https://cdn.jsdelivr.net/npm/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/umd`;
+const BASE_URL_UNPKG = `https://unpkg.com/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/umd`;
+
+async function toBlobURLWithTimeout(url: string, mimeType: string, timeoutMs = 15000): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, { signal: controller.signal });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status} fetching ${url}`);
+    }
+    const buf = await resp.arrayBuffer();
+    const blob = new Blob([buf], { type: mimeType });
+    return URL.createObjectURL(blob);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function sanitizeFfmpegLogs(logs: string[]): string {
   const filtered = logs
@@ -78,11 +96,28 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setLogs([]);
   }, []);
 
+  const cancelFFmpeg = useCallback(() => {
+    if (ffmpegRef.current) {
+      try {
+        ffmpegRef.current.terminate();
+      } catch (_) {}
+      ffmpegRef.current = null;
+      setIsLoaded(false);
+      setIsLoading(false);
+    }
+  }, []);
+
   const loadFFmpeg = useCallback(async (): Promise<boolean> => {
     if (ffmpegRef.current && isLoaded) {
       return true;
     }
     if (isLoading) {
+      // Wait for an in-flight load to finish instead of immediately failing
+      const waitStart = Date.now();
+      while (Date.now() - waitStart < 30000) {
+        await new Promise((r) => setTimeout(r, 150));
+        if (ffmpegRef.current && isLoaded) return true;
+      }
       return false;
     }
 
@@ -101,23 +136,38 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         });
       });
 
-      let coreURL: string;
-      let wasmURL: string;
+      let coreURL: string | null = null;
+      let wasmURL: string | null = null;
 
-      console.log("🚀 [FFmpeg] Loading stable WebAssembly media engine...");
-      try {
-        setLoadProgress(20);
-        coreURL = await toBlobURL(`${BASE_URL_UNPKG}/ffmpeg-core.js`, "text/javascript");
-        setLoadProgress(50);
-        wasmURL = await toBlobURL(`${BASE_URL_UNPKG}/ffmpeg-core.wasm`, "application/wasm");
-        setLoadProgress(80);
-      } catch (err) {
-        console.warn("Unpkg load failed, falling back to jsdelivr:", err);
-        setLoadProgress(30);
-        coreURL = await toBlobURL(`${BASE_URL_JSDELIVR}/ffmpeg-core.js`, "text/javascript");
-        setLoadProgress(60);
-        wasmURL = await toBlobURL(`${BASE_URL_JSDELIVR}/ffmpeg-core.wasm`, "application/wasm");
-        setLoadProgress(85);
+      // Priority 1: Local same-origin /ffmpeg/ (instant load, zero third-party CDN stall)
+      // Priority 2: jsDelivr CDN (fast global edge)
+      // Priority 3: unpkg CDN (final fallback)
+      const sources = [
+        { name: "Local Self-Hosted", base: BASE_URL_LOCAL, timeout: 15000 },
+        { name: "jsDelivr CDN", base: BASE_URL_JSDELIVR, timeout: 20000 },
+        { name: "unpkg CDN", base: BASE_URL_UNPKG, timeout: 20000 },
+      ];
+
+      let lastErr: any = null;
+      for (const src of sources) {
+        try {
+          console.log(`🚀 [FFmpeg] Loading WebAssembly engine from ${src.name}...`);
+          setLoadProgress(20);
+          coreURL = await toBlobURLWithTimeout(`${src.base}/ffmpeg-core.js`, "text/javascript", src.timeout);
+          setLoadProgress(50);
+          wasmURL = await toBlobURLWithTimeout(`${src.base}/ffmpeg-core.wasm`, "application/wasm", src.timeout);
+          setLoadProgress(85);
+          break;
+        } catch (err) {
+          console.warn(`⚠️ [FFmpeg] ${src.name} load failed, trying next source:`, err);
+          lastErr = err;
+          coreURL = null;
+          wasmURL = null;
+        }
+      }
+
+      if (!coreURL || !wasmURL) {
+        throw lastErr || new Error("All FFmpeg WebAssembly sources failed to load.");
       }
 
       await ffmpeg.load({
@@ -128,7 +178,7 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setLoadProgress(100);
       setIsLoaded(true);
       setIsLoading(false);
-      console.log("✅ [FFmpeg] Stable WebAssembly core loaded successfully!");
+      console.log("✅ [FFmpeg] WebAssembly core loaded successfully!");
       return true;
     } catch (err: any) {
       console.error("Failed to load FFmpeg WebAssembly core:", err);
@@ -249,6 +299,20 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const logCollector = ({ message }: { message: string }) => {
         currentLogs.push(message);
 
+        // Auto-detect duration from FFmpeg stderr if browser metadata didn't supply it
+        if (durationRef.current <= 0) {
+          const durMatch = message.match(/Duration:\s*(\d{2}):(\d{2}):(\d{2}\.\d+)/);
+          if (durMatch) {
+            const h = parseInt(durMatch[1], 10);
+            const m = parseInt(durMatch[2], 10);
+            const s = parseFloat(durMatch[3]);
+            const parsedDur = h * 3600 + m * 60 + s;
+            if (parsedDur > 0) {
+              durationRef.current = parsedDur;
+            }
+          }
+        }
+
         // Real-time progress parsing from ffmpeg stderr output
         const timeMatch = message.match(/time=(\d{2}):(\d{2}):(\d{2}\.\d+)/);
         if (timeMatch && durationRef.current > 0) {
@@ -257,10 +321,23 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           const minutes = parseInt(timeMatch[2], 10);
           const seconds = parseFloat(timeMatch[3]);
           const currentSecs = hours * 3600 + minutes * 60 + seconds;
-          reportProgress(currentSecs / durationRef.current, currentSecs);
+          const fpsMatch = message.match(/fps=\s*([\d.]+)/);
+          const customDesc = fpsMatch && parseFloat(fpsMatch[1]) > 0
+            ? `Encoding at ${Math.round(parseFloat(fpsMatch[1]))} fps (WebAssembly)`
+            : undefined;
+          reportProgress(currentSecs / durationRef.current, currentSecs, customDesc);
         }
       };
+
+      const progressCollector = ({ progress, time }: { progress: number; time: number }) => {
+        if (progress > 0 && progress <= 1) {
+          hasRealProgress = true;
+          reportProgress(Math.min(0.99, progress), time > 0 ? time / 1_000_000 : undefined);
+        }
+      };
+
       ffmpeg.on("log", logCollector);
+      ffmpeg.on("progress", progressCollector);
 
       const isMulti =
         Array.isArray(args) &&
@@ -282,13 +359,13 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           if (!activeProgressCallback.current || hasRealProgress) return;
 
           const stepElapsed = (Date.now() - stepStartTime) / 1000;
-          const targetDur = durationRef.current > 0 ? durationRef.current : 10;
-          const estimatedStepSecs = Math.max(5, targetDur * 1.25 * phaseWeightRef.current);
+          const targetDur = durationRef.current > 0 ? durationRef.current : 15;
+          const estimatedStepSecs = Math.max(10, targetDur * 2.5 * phaseWeightRef.current);
 
-          const stepProgress = 1 - Math.exp(-stepElapsed / (estimatedStepSecs * 0.7));
-          const simulatedStepRatio = Math.min(0.96, stepProgress);
-          reportProgress(simulatedStepRatio);
-        }, 350);
+          const stepProgress = 1 - Math.exp(-stepElapsed / (estimatedStepSecs * 0.8));
+          const simulatedStepRatio = Math.min(0.92, stepProgress);
+          reportProgress(simulatedStepRatio, undefined, "Processing frames in WebAssembly...");
+        }, 400);
 
         // 1. Write input file to in-memory virtual filesystem
         await ffmpeg.writeFile(inputData.name, inputData.buffer);
@@ -539,6 +616,7 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       } finally {
         if (heartbeatTimer) clearInterval(heartbeatTimer);
         ffmpeg.off("log", logCollector);
+        ffmpeg.off("progress", progressCollector);
         activeProgressCallback.current = null;
       }
     },
@@ -554,6 +632,7 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         loadProgress,
         loadError,
         loadFFmpeg,
+        cancelFFmpeg,
         getFFmpeg,
         runFFmpeg,
         logs,
