@@ -517,13 +517,86 @@ export const AiTextToSpeechStudio: React.FC<AiTextToSpeechStudioProps> = ({ tool
       // ignore
     }
 
-    const utterance = new SpeechSynthesisUtterance(scriptText);
-    utteranceRef.current = utterance;
+    const speakUtterance = (voiceToUse: SpeechSynthesisVoice | undefined, isFallbackRetry: boolean) => {
+      const utterance = new SpeechSynthesisUtterance(scriptText);
+      utteranceRef.current = utterance;
 
-    // Set parameters
-    utterance.rate = speechRate;
-    utterance.pitch = speechPitch;
-    utterance.volume = speechVolume;
+      // Set parameters
+      utterance.rate = speechRate;
+      utterance.pitch = speechPitch;
+      utterance.volume = speechVolume;
+
+      if (voiceToUse) {
+        utterance.voice = voiceToUse;
+        utterance.lang = voiceToUse.lang;
+      } else {
+        utterance.lang = currentLangMeta.code;
+      }
+
+      // Boundary events for word highlighting
+      utterance.onboundary = (event) => {
+        if (event.name === "word") {
+          setActiveWordCharIndex(event.charIndex);
+          setActiveWordLength(event.charLength || 6);
+        }
+      };
+
+      utterance.onstart = () => {
+        setIsPlaying(true);
+        setIsSynthesizing(false);
+        startWaveformAnimation();
+
+        // If video is loaded in video dubbing mode, sync video playback!
+        if (videoRef.current && studioMode === "video") {
+          videoRef.current.currentTime = 0;
+          videoRef.current.volume = videoVolume;
+          videoRef.current.play().catch(console.error);
+        }
+      };
+
+      utterance.onend = () => {
+        stopSpeech();
+        if (videoRef.current && studioMode === "video") {
+          videoRef.current.pause();
+        }
+      };
+
+      utterance.onerror = (e) => {
+        if (e.error === "interrupted" || e.error === "canceled") {
+          return;
+        }
+        // Auto-fallback to a reliable local offline voice if Online (Natural) voice fails
+        if (!isFallbackRetry && (e.error === "synthesis-failed" || e.error === "network" || e.error === "voice-unavailable")) {
+          const langPrefix = selectedLang.split("-")[0].toLowerCase();
+          const localFallback =
+            availableVoices.find(
+              (v) =>
+                v.localService &&
+                v.voiceURI !== voiceToUse?.voiceURI &&
+                v.lang.toLowerCase().startsWith(langPrefix)
+            ) ||
+            availableVoices.find(
+              (v) => v.localService && v.voiceURI !== voiceToUse?.voiceURI
+            );
+
+          if (localFallback) {
+            setSelectedVoiceURI(localFallback.voiceURI);
+          }
+
+          setTimeout(() => {
+            speakUtterance(localFallback, true);
+          }, 60);
+          return;
+        }
+        stopSpeech();
+      };
+
+      // Speak and ensure not stuck in pause state
+      window.speechSynthesis.speak(utterance);
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+    };
 
     // Smart Voice Selection:
     let chosenVoice: SpeechSynthesisVoice | undefined;
@@ -533,15 +606,12 @@ export const AiTextToSpeechStudio: React.FC<AiTextToSpeechStudioProps> = ({ tool
 
     if (!chosenVoice) {
       const langPrefix = selectedLang.split("-")[0].toLowerCase();
-      // 1. Natural / Online voice for this language (e.g. Asad / Uzma Natural in Edge)
       chosenVoice = availableVoices.find(
         (v) =>
           (v.lang.toLowerCase() === selectedLang.toLowerCase() ||
             v.lang.toLowerCase().startsWith(langPrefix)) &&
           (v.name.toLowerCase().includes("natural") || v.name.toLowerCase().includes("online"))
       );
-
-      // 2. Standard matching voice
       if (!chosenVoice) {
         chosenVoice = availableVoices.find(
           (v) =>
@@ -549,8 +619,6 @@ export const AiTextToSpeechStudio: React.FC<AiTextToSpeechStudioProps> = ({ tool
             v.lang.toLowerCase().startsWith(langPrefix)
         );
       }
-
-      // 3. For Urdu, if no Urdu voice on Chrome, fallback to Hindi (native South Asian accent)
       if (!chosenVoice && selectedLang === "ur") {
         chosenVoice = availableVoices.find(
           (v) =>
@@ -560,51 +628,10 @@ export const AiTextToSpeechStudio: React.FC<AiTextToSpeechStudioProps> = ({ tool
       }
     }
 
-    if (chosenVoice) {
-      utterance.voice = chosenVoice;
-      utterance.lang = chosenVoice.lang;
-    } else {
-      utterance.lang = currentLangMeta.code;
-    }
-
-    // Boundary events for word highlighting
-    utterance.onboundary = (event) => {
-      if (event.name === "word") {
-        setActiveWordCharIndex(event.charIndex);
-        setActiveWordLength(event.charLength || 6);
-      }
-    };
-
-    utterance.onstart = () => {
-      setIsPlaying(true);
-      setIsSynthesizing(false);
-      startWaveformAnimation();
-
-      // If video is loaded in video dubbing mode, sync video playback!
-      if (videoRef.current && studioMode === "video") {
-        videoRef.current.currentTime = 0;
-        videoRef.current.volume = videoVolume;
-        videoRef.current.play().catch(console.error);
-      }
-    };
-
-    utterance.onend = () => {
-      stopSpeech();
-      if (videoRef.current && studioMode === "video") {
-        videoRef.current.pause();
-      }
-    };
-
-    utterance.onerror = (e) => {
-      console.warn("Speech synthesis notice:", e);
-      stopSpeech();
-    };
-
-    // Speak and ensure not stuck in pause state
-    window.speechSynthesis.speak(utterance);
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-    }
+    // Small delay after cancel() prevents Chromium/Edge same-tick synthesis-failed errors
+    setTimeout(() => {
+      speakUtterance(chosenVoice, false);
+    }, 40);
   };
 
   // Direct Audio Download Helper (.mp3 stream)

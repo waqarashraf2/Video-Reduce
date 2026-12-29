@@ -1,4 +1,4 @@
-const CACHE_NAME = "videoreduce-v6";
+const CACHE_NAME = "videoreduce-v7";
 const OFFLINE_FALLBACK = "/";
 
 // Assets for offline baseline
@@ -93,9 +93,24 @@ self.addEventListener("fetch", (event) => {
           return networkResponse;
         })
         .catch(() => {
-          // Offline fallback when network is completely unreachable
+          // Offline fallback when network is completely unreachable (always return a valid Response)
           return caches.match(event.request).then((cached) => {
-            return cached || (isHtmlNavigation ? caches.match(OFFLINE_FALLBACK) : undefined);
+            if (cached) return cached;
+            if (isHtmlNavigation) {
+              return caches.match(OFFLINE_FALLBACK).then(
+                (fallback) =>
+                  fallback ||
+                  new Response("Offline", {
+                    status: 503,
+                    statusText: "Service Unavailable",
+                    headers: { "Content-Type": "text/plain" },
+                  })
+              );
+            }
+            return new Response("", {
+              status: 503,
+              statusText: "Service Unavailable",
+            });
           });
         })
     );
@@ -134,27 +149,34 @@ self.addEventListener("fetch", (event) => {
         }
       }
 
-      // Fetch from network with strict validation
-      return fetch(event.request).then((networkResponse) => {
-        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== "basic") {
+      // Fetch from network with strict validation and safe error handling
+      return fetch(event.request)
+        .then((networkResponse) => {
+          if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== "basic") {
+            return networkResponse;
+          }
+
+          const netCt = networkResponse.headers.get("content-type") || "";
+
+          // NEVER cache HTML responses for JavaScript or CSS assets (prevents strict MIME type execution errors)
+          if ((isJsAsset && !netCt.includes("javascript")) || (isCssAsset && !netCt.includes("css"))) {
+            console.warn("[SW] Refusing to cache non-script response for static asset:", url.pathname, netCt);
+            return networkResponse;
+          }
+
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+
           return networkResponse;
-        }
-
-        const netCt = networkResponse.headers.get("content-type") || "";
-
-        // NEVER cache HTML responses for JavaScript or CSS assets (prevents strict MIME type execution errors)
-        if ((isJsAsset && !netCt.includes("javascript")) || (isCssAsset && !netCt.includes("css"))) {
-          console.warn("[SW] Refusing to cache non-script response for static asset:", url.pathname, netCt);
-          return networkResponse;
-        }
-
-        const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
+        })
+        .catch(() => {
+          return new Response("", {
+            status: 503,
+            statusText: "Service Unavailable",
+          });
         });
-
-        return networkResponse;
-      });
     })
   );
 });

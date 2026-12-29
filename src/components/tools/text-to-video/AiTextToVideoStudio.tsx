@@ -1765,56 +1765,96 @@ export const AiTextToVideoStudio: React.FC<AiTextToVideoStudioProps> = ({ tool }
         // ignore
       }
 
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utteranceRef.current = utterance;
-      utterance.rate = speechRate;
+      const preferredVoice = selectedVoiceURI
+        ? availableVoices.find((v) => v.voiceURI === selectedVoiceURI)
+        : undefined;
 
-      if (selectedVoiceURI) {
-        const voice = availableVoices.find((v) => v.voiceURI === selectedVoiceURI);
-        if (voice) {
-          utterance.voice = voice;
-          utterance.lang = voice.lang;
+      const speakWithVoice = (voiceToUse: SpeechSynthesisVoice | undefined, isFallbackRetry: boolean) => {
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utteranceRef.current = utterance;
+        utterance.rate = speechRate;
+
+        if (voiceToUse) {
+          utterance.voice = voiceToUse;
+          utterance.lang = voiceToUse.lang;
         }
-      }
 
-      utterance.onboundary = (event) => {
-        if (event.name === "word") {
-          const textUpToChar = textToSpeak.slice(0, event.charIndex);
-          const wIdx = textUpToChar.trim().split(/\s+/).length - 1;
-          setActiveWordIndex(Math.max(0, wIdx));
+        utterance.onboundary = (event) => {
+          if (event.name === "word") {
+            const textUpToChar = textToSpeak.slice(0, event.charIndex);
+            const wIdx = textUpToChar.trim().split(/\s+/).length - 1;
+            setActiveWordIndex(Math.max(0, wIdx));
+          }
+        };
+
+        utterance.onstart = () => {
+          setIsPlaying(true);
+          setIsSynthesizing(false);
+          renderFrame();
+        };
+
+        utterance.onend = () => {
+          if (sceneIdx + 1 < scenes.length) {
+            playSceneSequence(sceneIdx + 1);
+          } else {
+            stopPlayback();
+          }
+        };
+
+        utterance.onerror = (e) => {
+          if (e.error === "interrupted" || e.error === "canceled") {
+            return;
+          }
+
+          // Auto-fallback to a reliable local offline voice when an Online (Natural) voice fails
+          if (!isFallbackRetry && (e.error === "synthesis-failed" || e.error === "network" || e.error === "voice-unavailable")) {
+            const targetLangPrefix = (voiceToUse?.lang || "en").split("-")[0].toLowerCase();
+            const localFallback =
+              availableVoices.find(
+                (v) =>
+                  v.localService &&
+                  v.voiceURI !== voiceToUse?.voiceURI &&
+                  v.lang.toLowerCase().startsWith(targetLangPrefix)
+              ) ||
+              availableVoices.find(
+                (v) => v.localService && v.voiceURI !== voiceToUse?.voiceURI
+              );
+
+            // Switch selected voice to working local voice so subsequent scenes don't fail
+            if (localFallback) {
+              setSelectedVoiceURI(localFallback.voiceURI);
+            }
+
+            setTimeout(() => {
+              speakWithVoice(localFallback, true);
+            }, 60);
+            return;
+          }
+
+          // Graceful timed visual playback if all browser TTS voices are unavailable
+          setIsPlaying(true);
+          setIsSynthesizing(false);
+          renderFrame();
+          const estMs = Math.max(2000, Math.min(6000, textToSpeak.split(/\s+/).length * 380));
+          setTimeout(() => {
+            if (sceneIdx + 1 < scenes.length) {
+              playSceneSequence(sceneIdx + 1);
+            } else {
+              stopPlayback();
+            }
+          }, estMs);
+        };
+
+        window.speechSynthesis.speak(utterance);
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
         }
       };
 
-      utterance.onstart = () => {
-        setIsPlaying(true);
-        setIsSynthesizing(false);
-        renderFrame();
-      };
-
-      utterance.onend = () => {
-        if (sceneIdx + 1 < scenes.length) {
-          playSceneSequence(sceneIdx + 1);
-        } else {
-          stopPlayback();
-        }
-      };
-
-      utterance.onerror = (e) => {
-        if (e.error === "interrupted" || e.error === "canceled") {
-          return;
-        }
-        console.warn("Speech notice:", e);
-        if (sceneIdx + 1 < scenes.length) {
-          playSceneSequence(sceneIdx + 1);
-        } else {
-          stopPlayback();
-        }
-      };
-
-      window.speechSynthesis.speak(utterance);
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
+      // Small delay after cancel() prevents Chromium/Edge same-tick synthesis-failed errors
+      setTimeout(() => {
+        speakWithVoice(preferredVoice, false);
+      }, 40);
     },
     [scenes, speechRate, selectedVoiceURI, availableVoices, renderFrame, stopPlayback]
   );
