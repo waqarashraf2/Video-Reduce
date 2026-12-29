@@ -800,8 +800,8 @@ export const AiTextToVideoStudio: React.FC<AiTextToVideoStudioProps> = ({ tool }
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>("");
 
-  // ElevenLabs & Neural AI Voice Engine State
-  const [voiceEngine, setVoiceEngine] = useState<"elevenlabs" | "natural">("elevenlabs");
+  // ElevenLabs & Neural AI Voice Engine State (Default to Free Neural Voices)
+  const [voiceEngine, setVoiceEngine] = useState<"elevenlabs" | "natural">("natural");
   const [elevenLabsApiKey, setElevenLabsApiKey] = useState<string>(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("elevenlabs_api_key") || "";
@@ -2672,18 +2672,6 @@ export const AiTextToVideoStudio: React.FC<AiTextToVideoStudioProps> = ({ tool }
               <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
                 <button
                   type="button"
-                  onClick={() => setVoiceEngine("elevenlabs")}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                    voiceEngine === "elevenlabs"
-                      ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                  <span>ElevenLabs AI (Viral Voices)</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => setVoiceEngine("natural")}
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
                     voiceEngine === "natural"
@@ -2693,6 +2681,18 @@ export const AiTextToVideoStudio: React.FC<AiTextToVideoStudioProps> = ({ tool }
                 >
                   <Volume2 className="h-3.5 w-3.5 text-blue-600" />
                   <span>Free Neural Voices</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVoiceEngine("elevenlabs")}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                    voiceEngine === "elevenlabs"
+                      ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                  <span>ElevenLabs AI (Optional)</span>
                 </button>
               </div>
 
