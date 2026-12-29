@@ -116,7 +116,7 @@ export const TOOLS: ToolMetadata[] = [
     estimatedSpeed: "Fast (Two-Pass Palette)",
     seoTitle: "Free Video to GIF Converter Online",
     seoDescription:
-      "Convert video to GIF online free in high quality. Fast video to GIF maker for iPhone, PC, YouTube and Twitter clips with custom FPS and two-pass color palette. Best free alternative to Ezgif & Adobe Express.",
+      "Convert video to GIF online free in HD. Fast MP4 to GIF maker for iPhone, PC, and YouTube with custom FPS and crisp color palette.",
     seoKeywords: [
       "video to gif",
       "video to gif converter",
@@ -871,7 +871,7 @@ export const TOOLS: ToolMetadata[] = [
     estimatedSpeed: "Fast (Wasm)",
     seoTitle: "Rewind Video Online Free — Video Reverse & Backwards Maker",
     seoDescription:
-      "Rewind video online for free without watermarks. Play any video backwards with reverse audio or mute, create reverse video loops, and download fast — 100% private with zero file limits.",
+      "Rewind video online free without watermarks. Play any video backwards with reverse audio or mute, 100% private with zero file limits.",
     seoKeywords: [
       "rewind video",
       "rewind video online",
@@ -1177,7 +1177,7 @@ export const TOOLS: ToolMetadata[] = [
     estimatedSpeed: "Fast (Wasm SIMD)",
     seoTitle: "Ezgif GIF to MP4 Converter Alternative — 100% Free & Fast Looping",
     seoDescription:
-      "Best Ezgif GIF to MP4 converter alternative online. Convert heavy animated GIFs into 95% smaller MP4 video loops with zero server uploads, no file size caps, and instant WebAssembly speed.",
+      "Convert animated GIFs into 95% smaller MP4 videos online free. Zero server uploads, no file size caps, and instant WebAssembly speed.",
     seoKeywords: [
       "ezgif gif to mp4",
       "ezgif gif to mp4 converter",
@@ -1389,7 +1389,7 @@ export const TOOLS: ToolMetadata[] = [
     outputExtension: "mp4",
     outputMimeType: "video/mp4",
     estimatedSpeed: "Ultra-Fast (Client Neural DSP)",
-    seoTitle: "Remove Video Background Noise Free - Audio Noise Reduction & AI Voice Enhancer",
+    seoTitle: "Remove Background Noise from Video Free (AI Denoiser)",
     seoDescription:
       "Remove video background noise online free. Eliminate fan hiss, AC hum, room echo, and enhance voice with AI studio quality — 100% private in your browser.",
     seoKeywords: [
@@ -1954,7 +1954,7 @@ export const TOOLS: ToolMetadata[] = [
     outputExtension: "webm",
     outputMimeType: "video/webm",
     estimatedSpeed: "Instant Waveform Analysis",
-    seoTitle: "Free AI Silence Remover & Auto Jump-Cut Online (Podcast & Video Trimmer)",
+    seoTitle: "Free AI Silence Remover & Auto Jump-Cut Video Trimmer",
     seoDescription:
       "Automatically remove dead air, hesitations, and silent gaps from videos with AI. Instant audio waveform, jump-cut preview, and 100% private in-browser export.",
     seoKeywords: [
@@ -2036,7 +2036,7 @@ export const TOOLS: ToolMetadata[] = [
     estimatedSpeed: "Instant Neural Speech",
     seoTitle: "Free AI Text to Speech Online (Urdu, Hindi, English Voiceovers)",
     seoDescription:
-      "Convert text to speech online for free in Urdu, Hindi, US/UK English & 40+ languages. Realistic human AI voiceover generator with speed tuning, MP3 download, and video dubbing.",
+      "Convert text to speech online free in Urdu, Hindi, English & 40+ languages. Natural AI voiceover generator with speed tuning & video dubbing.",
     seoKeywords: [
       "text to speech online free",
       "ai voiceover generator free",
@@ -2121,9 +2121,9 @@ export const TOOLS: ToolMetadata[] = [
     outputExtension: "mp4",
     outputMimeType: "video/mp4",
     estimatedSpeed: "Instant Browser Render",
-    seoTitle: "Free AI Text to Video Generator Online (Faceless Shorts & Reels Maker)",
+    seoTitle: "Free AI Text to Video Generator (Shorts & Reels Maker)",
     seoDescription:
-      "Create viral faceless YouTube Shorts and TikToks from text prompts or voiceovers for free. AI text to video generator with HD stock video clips, in-browser Whisper speech-to-text, trimming, and animated subtitles.",
+      "Create faceless YouTube Shorts and TikToks from text prompts for free. AI text to video maker with stock clips, voiceover & animated captions.",
     seoKeywords: [
       "text to video ai free",
       "ai faceless shorts generator",
@@ -2217,7 +2217,7 @@ export const TOOLS: ToolMetadata[] = [
     outputExtension: "mp4",
     outputMimeType: "video/mp4",
     estimatedSpeed: "Ultra-Fast (Client Neural DSP)",
-    seoTitle: "AI Video Vocal Remover Online Free - Karaoke & Acapella Stem Splitter",
+    seoTitle: "AI Video Vocal Remover Free — Karaoke & Stem Splitter",
     seoDescription:
       "Remove vocals from video online free. Extract background music or isolate speech with in-browser AI. Download instrumental video (MP4) or acapella — 100% private.",
     seoKeywords: [
@@ -2317,7 +2317,7 @@ export const TOOLS: ToolMetadata[] = [
     outputExtension: "mp4",
     outputMimeType: "video/mp4",
     estimatedSpeed: "Fast (Local AI Vision)",
-    seoTitle: "Free AI Video Eye Contact Fixer Online (NVIDIA Broadcast Web Alternative)",
+    seoTitle: "Free AI Video Eye Contact Fixer Online (Browser Tool)",
     seoDescription:
       "Fix eye contact in videos online for free. Automatically redirect gaze to camera lens when reading scripts or notes. Natural blinking, no RTX GPU needed, 100% private.",
     seoKeywords: [
@@ -2408,7 +2408,7 @@ export const TOOLS: ToolMetadata[] = [
     outputExtension: "mp4",
     outputMimeType: "video/mp4",
     estimatedSpeed: "Fast (Local Speech DSP)",
-    seoTitle: "Free AI Video Profanity Bleeper & Auto Censor Online (TV Bleep Sound)",
+    seoTitle: "Free AI Video Profanity Bleeper & Auto Censor Online",
     seoDescription:
       "Automatically bleep out curse words and profanity from videos online free. Classic 1kHz TV censor bleep, mouth blur, and audio mute. Protect YouTube monetization.",
     seoKeywords: [
@@ -2500,7 +2500,7 @@ export const TOOLS: ToolMetadata[] = [
     estimatedSpeed: "Ultra-Fast (Wasm SIMD)",
     seoTitle: "Crop Video Online Free — Video Cropper Without Watermark",
     seoDescription:
-      "Crop video online for free without watermarks. Visual interactive cropper to remove watermarks, adjust aspect ratios (9:16, 1:1, 16:9), and crop MP4 video directly in your browser.",
+      "Crop video online free without watermarks. Interactive visual cropper for 9:16, 1:1, and 16:9 aspect ratios directly in your browser.",
     seoKeywords: [
       "crop video online",
       "video cropper free",
@@ -2619,7 +2619,7 @@ export const TOOLS: ToolMetadata[] = [
     estimatedSpeed: "Ultra-Fast (Wasm Stream Copy)",
     seoTitle: "Merge Videos Online Free — Combine Videos Without Watermark",
     seoDescription:
-      "Merge videos online for free without watermarks. Combine multiple MP4, MOV, and WebM clips into one seamless video. 100% private in-browser WebAssembly with unlimited file sizes.",
+      "Merge videos online free without watermarks. Combine multiple MP4, MOV, and WebM clips into one video locally in your browser.",
     seoKeywords: [
       "merge videos online",
       "combine videos into one",

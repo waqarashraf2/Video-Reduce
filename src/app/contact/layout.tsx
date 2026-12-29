@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact VideoReduce — Support & Feedback",
+  title: "Contact Support & Feedback",
   description:
     "Contact the VideoReduce.com and Verse Next engineering team for support, bug reports, feature requests, or partnership inquiries.",
   alternates: {

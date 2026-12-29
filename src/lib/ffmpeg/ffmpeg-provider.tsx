@@ -510,6 +510,20 @@ export const FFmpegProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 ) {
                   continue;
                 }
+                // Handle -filter_complex referencing [0:a] (e.g. speed-controller on silent videos)
+                if (cur === "-filter_complex" && a + 1 < originalArgs.length && originalArgs[a + 1].includes("[0:a]")) {
+                  const fc = originalArgs[a + 1];
+                  const vMatch = fc.match(/\[0:v\]([^;]+)\[v\]/);
+                  if (vMatch && vMatch[1]) {
+                    sanitizedArgs.push("-vf", vMatch[1].trim());
+                  }
+                  a++; // skip filter_complex value
+                  continue;
+                }
+                if (cur === "-map" && a + 1 < originalArgs.length && (originalArgs[a + 1] === "[a]" || originalArgs[a + 1] === "[v]")) {
+                  a++; // skip mapped filter pad
+                  continue;
+                }
                 sanitizedArgs.push(cur);
               }
               // Insert -an before output filename (last arg)
