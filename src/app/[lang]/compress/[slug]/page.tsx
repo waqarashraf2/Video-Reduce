@@ -78,11 +78,24 @@ export async function generateMetadata({
     description: useCase.localeSeoDescription,
     keywords: useCase.localeKeywords,
     alternates: {
-      canonical: `https://videoreduce.com/compress/${useCase.slug}`,
+      canonical: canonicalUrl,
+      languages: {
+        en: `https://videoreduce.com/compress/${useCase.slug}`,
+        es: `https://videoreduce.com/es/compress/${useCase.slug}`,
+        pt: `https://videoreduce.com/pt/compress/${useCase.slug}`,
+        fr: `https://videoreduce.com/fr/compress/${useCase.slug}`,
+        de: `https://videoreduce.com/de/compress/${useCase.slug}`,
+        it: `https://videoreduce.com/it/compress/${useCase.slug}`,
+        hi: `https://videoreduce.com/hi/compress/${useCase.slug}`,
+        "x-default": `https://videoreduce.com/compress/${useCase.slug}`,
+      },
     },
     robots: {
-      index: false,
+      index: true,
       follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
     openGraph: {
       title: useCase.localeSeoTitle,

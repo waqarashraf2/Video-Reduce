@@ -82,11 +82,24 @@ export async function generateMetadata({
     description: format.localeSeoDescription,
     keywords: format.localeKeywords,
     alternates: {
-      canonical: `https://videoreduce.com/convert/${format.slug}`,
+      canonical: canonicalUrl,
+      languages: {
+        en: `https://videoreduce.com/convert/${format.slug}`,
+        es: `https://videoreduce.com/es/convert/${format.slug}`,
+        pt: `https://videoreduce.com/pt/convert/${format.slug}`,
+        fr: `https://videoreduce.com/fr/convert/${format.slug}`,
+        de: `https://videoreduce.com/de/convert/${format.slug}`,
+        it: `https://videoreduce.com/it/convert/${format.slug}`,
+        hi: `https://videoreduce.com/hi/convert/${format.slug}`,
+        "x-default": `https://videoreduce.com/convert/${format.slug}`,
+      },
     },
     robots: {
-      index: false,
+      index: true,
       follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
     openGraph: {
       title: format.localeSeoTitle,

@@ -610,10 +610,11 @@ export function getLocalizedUseCase(slug: string, lang: SupportedLocale): Locali
     localizedWhy = `La compresión previa optimizada para ${base.title} evita que los algoritmos de la plataforma arruinen la calidad visual de tus videos.`;
     localizedKeywords = [
       `comprimir video para ${slug.replace(/-/g, " ")}`,
+      `reducir peso de video ${slug.replace(/-/g, " ")}`,
       `reducir tamano video ${slug.replace(/-/g, " ")}`,
       `compresor de video online gratis`,
       `como enviar video pesado ${slug.replace(/-/g, " ")}`,
-      `bajar peso video sin perder calidad`,
+      `bajar calidad de video sin perder nitidez`,
     ];
   } else if (lang === "pt") {
     const ptTitleMap: Record<string, string> = {
@@ -641,6 +642,7 @@ export function getLocalizedUseCase(slug: string, lang: SupportedLocale): Locali
     localizedSeoDescription = `Comprima vídeos para ${base.title} diretamente no seu navegador. 100% privado com WebAssembly e sem perda de qualidade visual.`;
     localizedWhy = `A pré-compressão adequada para ${base.title} garante carregamento rápido e evita cortes bruscos de qualidade.`;
     localizedKeywords = [
+      `redutor de video`,
       `comprimir video para ${slug.replace(/-/g, " ")}`,
       `diminuir tamanho de video ${slug.replace(/-/g, " ")}`,
       `compressor de video gratis online`,
@@ -673,6 +675,7 @@ export function getLocalizedUseCase(slug: string, lang: SupportedLocale): Locali
     localizedSeoDescription = `Compressez vos vidéos pour ${base.title} directement dans votre navigateur. 100% privé, sans filigrane et sans limite de taille.`;
     localizedWhy = `Une compression adaptée pour ${base.title} empêche la dégradation de la vidéo lors de la publication.`;
     localizedKeywords = [
+      `compresser une video gratuitement`,
       `compresser video pour ${slug.replace(/-/g, " ")}`,
       `reduire taille video ${slug.replace(/-/g, " ")}`,
       `compresseur video en ligne gratuit`,
@@ -705,6 +708,7 @@ export function getLocalizedUseCase(slug: string, lang: SupportedLocale): Locali
     localizedSeoDescription = `Videos für ${base.title} online komprimieren ohne Qualitätsverlust. 100% privat mit lokaler WebAssembly-Technologie.`;
     localizedWhy = `Die gezielte Vorkomprimierung für ${base.title} verhindert störende Qualitätsverluste beim Hochladen.`;
     localizedKeywords = [
+      `video verkleinern kostenlos`,
       `video komprimieren fur ${slug.replace(/-/g, " ")}`,
       `videogrosse verkleinern ${slug.replace(/-/g, " ")}`,
       `video kompressor online kostenlos`,
@@ -737,6 +741,7 @@ export function getLocalizedUseCase(slug: string, lang: SupportedLocale): Locali
     localizedSeoDescription = `Comprimi video per ${base.title} direttamente nel browser. Nessun caricamento su server, 100% gratuito e privato.`;
     localizedWhy = `Pre-comprimere il video per ${base.title} assicura la massima nitidezza visiva e tempi di caricamento istantanei.`;
     localizedKeywords = [
+      `ridurre dimensione video gratis`,
       `comprimere video per ${slug.replace(/-/g, " ")}`,
       `ridurre dimensione video ${slug.replace(/-/g, " ")}`,
       `compressore video online gratis`,
@@ -769,6 +774,7 @@ export function getLocalizedUseCase(slug: string, lang: SupportedLocale): Locali
     localizedSeoDescription = `${base.title} के लिए वीडियो कंप्रेस करें। ब्राउज़र में 100% सुरक्षित और बिना क्वालिटी खोए।`;
     localizedWhy = `${base.title} के लिए सही फॉर्मेट और बिटरेट में वीडियो कंप्रेस करने से वीडियो तुरंत अपलोड होता है।`;
     localizedKeywords = [
+      `video size kam karne wala online`,
       `${slug.replace(/-/g, " ")} ke liye video compress kare`,
       `video size kam karne wala app online`,
       `badi video ko chota kaise kare`,

@@ -180,7 +180,7 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="text-sm sm:text-lg text-slate-600 max-w-3xl mx-auto leading-relaxed font-normal">
-              The easiest way to lower video size, shrink video file size, and decrease video size up to 90% without losing quality. Drop any video below for instant, 100% free, private browser compression.
+              The easiest online video shrinker &amp; video downscaler to lower video size, shrink video file size, and decrease video size up to 90% without losing quality. Drop any video below for instant, 100% free, private browser compression.
             </p>
           </div>
 
@@ -605,8 +605,8 @@ export default function HomePage() {
                 a: "Open VideoReduce.com in Safari or Chrome on your iPhone or Android phone. Select any video from your camera roll, choose your desired reduction preset (e.g. 50% Smaller, 70% Smaller, or 1080p), and tap Compress. It runs directly on your phone's processor with zero data upload.",
               },
               {
-                q: "How do I reduce video resolution or storage size?",
-                a: "In the Smart Video Compressor, select an optimized resolution preset such as 1080p, 720p, or 480p. Downscaling high-bitrate 4K footage to 1080p cuts file size by up to 75% while looking crystal clear on mobile and laptop screens.",
+                q: "How do I reduce video resolution, downscale 4K, or lower video quality for a smaller file?",
+                a: "Use VideoReduce as a free online video downscaler and video resolution reducer. Select 1080p, 720p, or 480p (or higher CRF compression) to reduce video quality intentionally when you need a super-small file or fast low quality video maker output—cutting file size by up to 90% directly in your browser.",
               },
               {
                 q: "Does Dropbox reduce video quality when sharing?",
